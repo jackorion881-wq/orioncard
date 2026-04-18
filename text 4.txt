@@ -1,0 +1,181 @@
+const API_URL = 'https://express-mongo--jackorion881.replit.app';
+
+function generateOrderId() {
+    return 'CARD-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
+function loadOrders() {
+    return JSON.parse(localStorage.getItem('orionOrders') || '[]');
+}
+
+function saveOrders(orders) {
+    localStorage.setItem('orionOrders', JSON.stringify(orders));
+}
+
+async function saveOrderToCloud(orderData) {
+    try {
+        await fetch(`${API_URL}/api/orders`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData)
+        });
+        console.log('Saved to cloud');
+    } catch(e) { console.log('Cloud save failed'); }
+}
+
+async function createOrder(product, customerData, proofImageData) {
+    const orders = loadOrders();
+    const fee = calculateFees(product.price);
+    const newOrder = {
+        orderId: generateOrderId(),
+        productName: product.name,
+        productId: product.id,
+        productKey: product.productKey,
+        cardType: product.cardType,
+        tier: product.tier,
+        balance: product.balance,
+        basePrice: product.price,
+        feeAmount: fee.fee,
+        totalAmount: fee.totalAmount,
+        customerName: customerData.name,
+        customerEmail: customerData.email,
+        customerPhone: customerData.phone || '',
+        paymentMethod: customerData.paymentMethod,
+        transactionId: customerData.transactionId,
+        amountSent: customerData.amountSent,
+        paymentNotes: customerData.notes || '',
+        proofImage: proofImageData || null,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+    };
+    orders.push(newOrder);
+    saveOrders(orders);
+    await saveOrderToCloud(newOrder);
+    showToast(`Order created! ID: ${newOrder.orderId}`, 'success');
+    return newOrder;
+}
+
+function getOrderById(orderId) {
+    return loadOrders().find(o => o.orderId === orderId);
+}
+
+function showToast(msg, type) {
+    const toast = document.getElementById('toastMessage');
+    toast.innerHTML = msg;
+    toast.style.opacity = '1';
+    setTimeout(() => toast.style.opacity = '0', 3000);
+}
+
+function copyAddressToClipboard() {
+    navigator.clipboard.writeText("bc1pduhspcdj2ffws8j26m4gkp9780jr8tn9qum65gzpee5m8s0w7c2qhyeny5");
+    showToast("BTC copied!", "success");
+}
+
+function copyMobileNumber() {
+    navigator.clipboard.writeText("0530259490");
+    showToast("Mobile number copied!", "success");
+}
+
+function compressImage(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (e) => resolve(e.target.result);
+    });
+}
+
+function renderProductCards() {
+    const grid = document.getElementById('productGrid');
+    let html = '';
+    for (let prod of productsCatalog) {
+        const fee = calculateFees(prod.price);
+        html += `
+            <div class="card">
+                <div class="card-badge ${prod.tier.toLowerCase()}">${prod.tier}</div>
+                <div class="card-header">
+                    <div class="product-name">${prod.name}<span class="product-price">$${prod.price}</span></div>
+                </div>
+                <div class="card-body">
+                    <div class="balance-section"><div class="balance-value">$${prod.balance.toLocaleString()}</div></div>
+                    <div class="fee-section">
+                        <div class="fee-row">Price: $${fee.basePrice}</div>
+                        <div class="fee-row">Fee: +$${fee.fee}</div>
+                        <div class="fee-row total">Total: $${fee.totalAmount}</div>
+                    </div>
+                </div>
+                <div class="buy-section">
+                    <button class="btn-order" data-product='${JSON.stringify(prod)}'>BUY NOW · $${fee.totalAmount}</button>
+                </div>
+            </div>
+        `;
+    }
+    grid.innerHTML = html;
+    document.querySelectorAll('.btn-order').forEach(btn => {
+        btn.addEventListener('click', () => showOrderModal(JSON.parse(btn.dataset.product)));
+    });
+}
+
+function showOrderModal(product) {
+    const fee = calculateFees(product.price);
+    document.getElementById('modalProductInfo').innerHTML = `${product.name}<br>Balance: $${product.balance}<br>Total: $${fee.totalAmount}`;
+    document.getElementById('proofModal').dataset.currentProduct = JSON.stringify(product);
+    document.getElementById('proofModal').style.display = 'block';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderProductCards();
+    
+    document.getElementById('proofForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const product = JSON.parse(document.getElementById('proofModal').dataset.currentProduct);
+        const customerData = {
+            name: document.getElementById('customerName').value,
+            email: document.getElementById('customerEmail').value,
+            phone: document.getElementById('customerPhone').value,
+            paymentMethod: document.getElementById('paymentMethod').value,
+            transactionId: document.getElementById('transactionId').value,
+            amountSent: document.getElementById('amountSent').value
+        };
+        let img = null;
+        const file = document.getElementById('proofImage').files[0];
+        if (file) img = await compressImage(file);
+        await createOrder(product, customerData, img);
+        document.getElementById('proofModal').style.display = 'none';
+        e.target.reset();
+    });
+    
+    document.querySelectorAll('.modal-close').forEach(btn => {
+        btn.onclick = () => document.getElementById('proofModal').style.display = 'none';
+    });
+    
+    document.getElementById('trackOrderBtn')?.addEventListener('click', () => {
+        const id = document.getElementById('trackOrderId').value;
+        const order = getOrderById(id);
+        const result = document.getElementById('trackResult');
+        if (!order) {
+            result.innerHTML = '<p>Order not found</p>';
+            result.classList.add('show');
+            return;
+        }
+        result.innerHTML = `
+            <h4>${order.productName}</h4>
+            <p>Order: ${order.orderId}</p>
+            <p>Balance: $${order.balance}</p>
+            <p>Status: <span class="status-badge status-${order.status}">${order.status.toUpperCase()}</span></p>
+            ${order.status === 'delivered' ? `<button onclick="downloadCard('${order.orderId}')" class="track-btn">DOWNLOAD</button>` : ''}
+        `;
+        result.classList.add('show');
+    });
+});
+
+function downloadCard(orderId) {
+    const order = getOrderById(orderId);
+    const content = `ORIONCARDZ CARD\nOrder: ${order.orderId}\nProduct: ${order.productName}\nBalance: $${order.balance}\nProduct Key: ${order.productKey}`;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${order.productName}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+}

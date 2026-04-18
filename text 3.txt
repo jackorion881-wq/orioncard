@@ -1,0 +1,18 @@
+const productsCatalog = [
+    { name: "VISA PLATINUM", balance: 5000, price: 150, id: "VISA-PLT-001", cardType: "Visa", tier: "Platinum", productKey: "VISA-PLT-KEY" },
+    { name: "MASTERCARD GOLD", balance: 3800, price: 120, id: "MC-GLD-002", cardType: "Mastercard", tier: "Gold", productKey: "MC-GLD-KEY" },
+    { name: "AMERICAN EXPRESS BLACK", balance: 5000, price: 150, id: "AMEX-BLK-003", cardType: "American Express", tier: "Black", productKey: "AMEX-BLK-KEY" },
+    { name: "DISCOVER IT", balance: 2500, price: 88, id: "DIS-IT-004", cardType: "Discover", tier: "Standard", productKey: "DIS-IT-KEY" },
+    { name: "VISA SIGNATURE", balance: 3200, price: 99, id: "VISA-SIG-005", cardType: "Visa", tier: "Signature", productKey: "VISA-SIG-KEY" },
+    { name: "MASTERCARD PLATINUM", balance: 5000, price: 150, id: "MC-PLT-006", cardType: "Mastercard", tier: "Platinum", productKey: "MC-PLT-KEY" },
+    { name: "VISA CLASSIC", balance: 500, price: 20, id: "VISA-CLS-007", cardType: "Visa", tier: "Classic", productKey: "VISA-CLS-KEY" },
+    { name: "MASTERCARD STANDARD", balance: 750, price: 29, id: "MC-STD-008", cardType: "Mastercard", tier: "Standard", productKey: "MC-STD-KEY" }
+];
+
+function calculateFees(price) {
+    let fee = 10;
+    if (price >= 50 && price <= 99) fee = 20;
+    else if (price >= 100 && price <= 149) fee = 30;
+    else if (price >= 150) fee = 40;
+    return { basePrice: price, fee: fee, totalAmount: price + fee };
+}

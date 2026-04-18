@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>OrionCardz | Get Streets Rich 💰</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="accessModal" class="access-modal">
+    <div class="access-modal-content">
+        <div class="access-logo">
+            <div class="glow-text">ORIONCARDZ</div>
+            <p>"Get Streets Rich"</p>
+        </div>
+        <div class="access-lock">
+            <i class="fas fa-crown"></i>
+        </div>
+        <h3>ELITE ACCESS REQUIRED</h3>
+        <p>Enter your code for <span id="currentMonth"></span></p>
+        <div class="access-input-group">
+            <input type="email" id="accessEmail" placeholder="Your email">
+            <input type="text" id="accessCode" placeholder="Access code">
+            <button onclick="verifyAccessCode()">UNLOCK</button>
+        </div>
+        <div id="accessError" class="access-error"></div>
+        <div class="access-trial">
+            <button onclick="startTrial()" class="trial-btn">24-Hour Trial</button>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="hero">
+        <h1>ORIONCARDZ <span>"Get Streets Rich"</span></h1>
+        <div class="command-bar">
+            <span class="command-item">/platinum</span>
+            <span class="command-item">/black</span>
+            <span class="command-item">/infinite</span>
+            <span class="command-item">/wealth</span>
+        </div>
+    </div>
+
+    <div class="global-address-notice">
+        <div class="payment-header">⚡ ELITE PAYMENT GATEWAY ⚡</div>
+        <div class="payment-card">
+            <i class="fab fa-bitcoin"></i> BITCOIN (BTC)
+            <code>bc1pduhspcdj2ffws8j26m4gkp9780jr8tn9qum65gzpee5m8s0w7c2qhyeny5</code>
+            <button class="copy-btn" onclick="copyAddressToClipboard()">COPY</button>
+        </div>
+        <div class="payment-card">
+            <i class="fas fa-mobile-alt"></i> MOBILE MONEY
+            <code>0530259490</code>
+            <button class="copy-btn" onclick="copyMobileNumber()">COPY</button>
+        </div>
+    </div>
+
+    <div class="products-grid" id="productGrid"></div>
+
+    <div class="track-order-section">
+        <h3>TRACK YOUR ORDER</h3>
+        <div class="track-form">
+            <input type="text" id="trackOrderId" placeholder="Order ID: CARD-XXXXX">
+            <button id="trackOrderBtn">TRACK</button>
+        </div>
+        <div id="trackResult" class="track-result"></div>
+    </div>
+
+    <div class="support-area">
+        <div class="support-email">
+            <i class="fas fa-envelope"></i>
+            <a href="mailto:jackorion881@gmail.com">jackorion881@gmail.com</a>
+        </div>
+        <div class="support-phone">
+            <i class="fas fa-phone-alt"></i> <strong>0530259490</strong>
+        </div>
+    </div>
+    
+    <div class="footer-links">
+        <a href="admin.html">ADMIN</a>
+        <a href="order-history.html">MY ORDERS</a>
+    </div>
+    
+    <footer>© ORIONCARDZ — "Get Streets Rich"</footer>
+</div>
+
+<div id="proofModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <h2>COMPLETE PURCHASE</h2>
+        <div id="modalProductInfo"></div>
+        <div class="modal-address-reminder">
+            <p>BTC: bc1pduhspcdj2ffws8j26m4gkp9780jr8tn9qum65gzpee5m8s0w7c2qhyeny5</p>
+            <p>MOBILE: 0530259490</p>
+        </div>
+        <form id="proofForm">
+            <input type="text" id="customerName" placeholder="Full Name" required>
+            <input type="email" id="customerEmail" placeholder="Email" required>
+            <input type="tel" id="customerPhone" placeholder="Phone">
+            <select id="paymentMethod" required>
+                <option value="">Payment Method</option>
+                <option value="Bitcoin BTC">Bitcoin (BTC)</option>
+                <option value="Mobile Money">Mobile Money</option>
+            </select>
+            <input type="text" id="transactionId" placeholder="Transaction ID" required>
+            <input type="number" id="amountSent" placeholder="Amount Sent (USD)" required>
+            <input type="file" id="proofImage" accept="image/*">
+            <button type="submit">SUBMIT ORDER</button>
+        </form>
+    </div>
+</div>
+
+<div id="toastMessage" class="toast-msg"></div>
+
+<script src="products.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
